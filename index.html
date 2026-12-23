@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Suivi de la Pratique</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f6f4ef;
+      color: #1f2421;
+    }
+    .font-signature {
+      font-family: 'Great Vibes', cursive;
+    }
+    .card {
+      background-color: #ffffff;
+      border: 1px solid #ebe9e1;
+      border-radius: 1rem;
+      box-shadow: 0 2px 10px rgba(31, 36, 33, 0.03);
+    }
+    .tab-btn.active {
+      background-color: #1f2421;
+      color: #ffffff;
+    }
+    .tab-btn {
+      color: #656d67;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-10">
+
+  <div class="max-w-3xl mx-auto px-4 pt-6 space-y-5">
+    <!-- En-tête -->
+    <header class="flex flex-col items-center text-center space-y-3">
+      <!-- Symbole SVG intégré -->
+      <div class="w-16 h-16 rounded-full bg-white border border-[#e3d7be] shadow-sm flex items-center justify-center p-1.5">
+        <svg viewBox="0 0 120 120" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="60,8 104,84 16,84" stroke="#876322" stroke-width="3.5" fill="none"/>
+          <polygon points="60,112 104,36 16,36" stroke="#876322" stroke-width="3.5" fill="none"/>
+          <circle cx="60" cy="60" r="30" fill="#ffffff" stroke="#876322" stroke-width="2.5"/>
+          <circle cx="60" cy="60" r="7" fill="#876322"/>
+          <line x1="60" y1="30" x2="60" y2="90" stroke="#876322" stroke-width="2"/>
+          <line x1="30" y1="60" x2="90" y2="60" stroke="#876322" stroke-width="2"/>
+          <line x1="39" y1="39" x2="81" y2="81" stroke="#876322" stroke-width="1.5"/>
+          <line x1="81" y1="39" x2="39" y2="81" stroke="#876322" stroke-width="1.5"/>
+        </svg>
+      </div>
+
+      <div>
+        <h1 class="text-2xl font-bold tracking-tight text-[#1f2421]">
+          Suivi de la Pratique
+          <span class="font-signature text-[#876322] font-normal ml-1.5 text-lg">by Jérôme</span>
+        </h1>
+        <p class="text-xs text-[#656d67] mt-0.5">Okiyome • Activités • Challenges Quotidiens</p>
+      </div>
+
+      <!-- Navigation -->
+      <nav class="w-full flex items-center justify-between gap-1.5 bg-white p-1.5 rounded-2xl border border-[#ebe9e1] shadow-sm">
+        <button onclick="switchTab('journal')" id="tab-journal" class="tab-btn active flex-1 py-2 px-3 rounded-xl text-xs font-semibold transition">
+          Journal du jour
+        </button>
+        <button onclick="switchTab('history')" id="tab-history" class="tab-btn flex-1 py-2 px-3 rounded-xl text-xs font-semibold transition">
+          Bilan & Historique
+        </button>
+        <button onclick="switchTab('export')" id="tab-export" class="tab-btn flex-1 py-2 px-3 rounded-xl text-xs font-semibold transition">
+          Export
+        </button>
+      </nav>
+    </header>
+
+    <!-- Notification toast -->
+    <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 bg-[#1f2421] text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg z-50 transition-opacity">
+      Action effectuée
+    </div>
+
+    <!-- VUE 1 : Journal du jour -->
+    <main id="view-journal" class="space-y-4">
+      <!-- Date -->
+      <section class="card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <p class="text-[10px] font-bold uppercase tracking-wider text-[#656d67]">Date de la pratique</p>
+          <p id="formatted-date" class="text-sm font-bold text-[#1f2421] capitalize"></p>
+        </div>
+        <div class="flex items-center gap-2">
+          <input type="date" id="date-picker" onchange="onDateChange()" class="text-xs font-medium bg-[#fafaf8] border border-[#ebe9e1] rounded-xl px-3 py-2 text-[#1f2421] focus:outline-none focus:border-[#876322]">
+          <button onclick="goToday()" class="text-xs font-semibold bg-[#f4efe4] text-[#876322] hover:bg-[#eaddc3] px-3 py-2 rounded-xl transition">
+            Aujourd'hui
+          </button>
+        </div>
+      </section>
+
+      <!-- SECTION 1 : Pratique de Okiyome -->
+      <section class="card p-4 space-y-3">
+        <div class="flex items-center justify-between border-b border-[#f0eee8] pb-2.5">
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-wider text-[#656d67]">Section 1</p>
+            <h2 class="text-base font-bold text-[#1f2421]">Pratique de Okiyome</h2>
+          </div>
+          <span id="total-seances-badge" class="text-xs font-bold bg-[#f4efe4] text-[#876322] px-3 py-1 rounded-full">
+            Total : 0 séance
+          </span>
+        </div>
+
+        <div class="space-y-2.5">
+          <!-- Point A -->
+          <div class="flex items-center justify-between p-3 bg-[#fafaf8] border border-[#ebe9e1] rounded-xl">
+            <div>
+              <p class="text-[10px] font-bold text-[#876322] uppercase">Point A</p>
+              <p class="text-sm font-semibold">Transmission</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <button onclick="updateCounter('transmission', -1)" class="w-9 h-9 rounded-full bg-white border border-[#dedad0] text-lg font-bold text-[#1f2421] hover:bg-[#f4efe4] transition">−</button>
+              <span id="count-transmission" class="w-6 text-center text-base font-bold">0</span>
+              <button onclick="updateCounter('transmission', 1)" class="w-9 h-9 rounded-full bg-[#876322] text-white text-lg font-bold hover:opacity-90 transition">+</button>
+            </div>
+          </div>
+
+          <!-- Point B -->
+          <div class="flex items-center justify-between p-3 bg-[#fafaf8] border border-[#ebe9e1] rounded-xl">
+            <div>
+              <p class="text-[10px] font-bold text-[#876322] uppercase">Point B</p>
+              <p class="text-sm font-semibold">Réception</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <button onclick="updateCounter('reception', -1)" class="w-9 h-9 rounded-full bg-white border border-[#dedad0] text-lg font-bold text-[#1f2421] hover:bg-[#f4efe4] transition">−</button>
+              <span id="count-reception" class="w-6 text-center text-base font-bold">0</span>
+              <button onclick="updateCounter('reception', 1)" class="w-9 h-9 rounded-full bg-[#876322] text-white text-lg font-bold hover:opacity-90 transition">+</button>
+            </div>
+          </div>
+
+          <!-- Point C -->
+          <div class="flex items-center justify-between p-3 bg-[#fafaf8] border border-[#ebe9e1] rounded-xl">
+            <div>
+              <p class="text-[10px] font-bold text-[#876322] uppercase">Point C</p>
+              <p class="text-sm font-semibold">Mi-kumite</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <button onclick="updateCounter('mikumite', -1)" class="w-9 h-9 rounded-full bg-white border border-[#dedad0] text-lg font-bold text-[#1f2421] hover:bg-[#f4efe4] transition">−</button>
+              <span id="count-mikumite" class="w-6 text-center text-base font-bold">0</span>
+              <button onclick="updateCounter('mikumite', 1)" class="w-9 h-9 rounded-full bg-[#876322] text-white text-lg font-bold hover:opacity-90 transition">+</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lieu -->
+        <label class="flex items-center justify-between p-3 bg-[#fafaf8] border border-[#ebe9e1] rounded-xl cursor-pointer">
+          <div class="flex items-center gap-3">
+            <input type="checkbox" id="centre-dojo" onchange="saveCurrentDay()" class="w-5 h-5 accent-[#876322] rounded">
+            <div>
+              <p class="text-sm font-semibold text-[#1f2421]">Centre / Dojo</p>
+              <p class="text-[11px] text-[#656d67]">Cochez si votre pratique du jour a eu lieu au centre ou au dojo</p>
+            </div>
+          </div>
+          <span id="lieu-badge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white border border-[#ebe9e1] text-[#656d67]">À domicile</span>
+        </label>
+      </section>
+
+      <!-- SECTION 2 : Activités & Cérémonies -->
+      <section class="card p-4 space-y-3">
+        <div class="border-b border-[#f0eee8] pb-2.5">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-[#656d67]">Section 2</p>
+          <h2 class="text-base font-bold text-[#1f2421]">Activités & Cérémonies</h2>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label class="p-3 bg-[#fafaf8] border border-[#ebe9e1] rounded-xl flex items-center gap-3 cursor-pointer">
+            <input type="checkbox" id="act-ceremonie" onchange="saveCurrentDay()" class="w-5 h-5 accent-[#876322] rounded">
+            <span class="text-sm font-medium"><span class="text-xs font-bold text-[#876322] mr-1">A.</span>Cérémonie Japon</span>
+          </label>
+          <label class="p-3 bg-[#fafaf8] border border-[#ebe9e1] rounded-xl flex items-center gap-3 cursor-pointer">
+            <input type="checkbox" id="act-shidobu" onchange="saveCurrentDay()" class="w-5 h-5 accent-[#876322] rounded">
+            <span class="text-sm font-medium"><span class="text-xs font-bold text-[#876322] mr-1">B.</span>Shidobu</span>
+          </label>
+          <label class="p-3 bg-[#fafaf8] border border-[#ebe9e1] rounded-xl flex items-center gap-3 cursor-pointer">
+            <input type="checkbox" id="act-paris" onchange="saveCurrentDay()" class="w-5 h-5 accent-[#876322] rounded">
+            <span class="text-sm font-medium"><span class="text-xs font-bold text-[#876322] mr-1">C.</span>Paris</span>
+          </label>
+          <label class="p-3 bg-[#fafaf8] border border-[#ebe9e1] rounded-xl flex items-center gap-3 cursor-pointer">
+            <input type="checkbox" id="act-lieusaint" onchange="saveCurrentDay()" class="w-5 h-5 accent-[#876322] rounded">
+            <span class="text-sm font-medium"><span class="text-xs font-bold text-[#876322] mr-1">D.</span>Lieusaint</span>
+          </label>
+          <label class="p-3 bg-[#fafaf8] border border-[#ebe9e1] rounded-xl flex items-center gap-3 cursor-pointer sm:col-span-2">
+            <input type="checkbox" id="act-cours" onchange="saveCurrentDay()" class="w-5 h-5 accent-[#876322] rounded">
+            <span class="text-sm font-medium"><span class="text-xs font-bold text-[#876322] mr-1">E.</span>Cours élémentaire / secondaire / supérieure</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- SECTION 3 : Challenges Quotidiens -->
+      <section class="card p-4 space-y-3">
+        <div class="border-b border-[#f0eee8] pb-2.5">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-[#656d67]">Section 3</p>
+          <h2 class="text-base font-bold text-[#1f2421]">Challenges Quotidiens</h2>
+        </div>
+
+        <div class="space-y-2.5">
+          <!-- Point A -->
+          <label class="p-3 bg-[#fafaf8] border border-[#ebe9e1] rounded-xl flex items-center gap-3 cursor-pointer">
+            <input type="checkbox" id="chal-a" onchange="saveCurrentDay()" class="w-5 h-5 accent-[#876322] rounded">
+            <span class="text-sm font-medium"><span class="text-xs font-bold text-[#876322] mr-1">A.</span>Purification au moins un Amatsu Norigoto</span>
+          </label>
+
+          <!-- Point B -->
+          <label class="p-3 bg-[#fafaf8] border border-[#ebe9e1] rounded-xl flex items-center gap-3 cursor-pointer">
+            <input type="checkbox" id="chal-b" onchange="saveCurrentDay()" class="w-5 h-5 accent-[#876322] rounded">
+            <span class="text-sm font-medium"><span class="text-xs font-bold text-[#876322] mr-1">B.</span>Lecture des enseignements</span>
+          </label>
+
+          <!-- Point C : Gohoshi -->
+          <div class="p-3 bg-[#fafaf8] border border-[#ebe9e1] rounded-xl space-y-2.5">
+            <label class="flex items-center gap-3 cursor-pointer">
+              <input type="checkbox" id="chal-gohoshi" onchange="saveCurrentDay()" class="w-5 h-5 accent-[#876322] rounded">
+              <span class="text-sm font-medium"><span class="text-xs font-bold text-[#876322] mr-1">C.</span>Gohoshi</span>
+            </label>
+            <input type="text" id="gohoshi-details" oninput="saveCurrentDay()" placeholder="Précisez la nature du Gohoshi..." class="w-full text-xs bg-white border border-[#ebe9e1] rounded-xl px-3 py-2 focus:outline-none focus:border-[#876322]">
+          </div>
+
+          <!-- Point D : L'état d'esprit profond du Kamikumite -->
+          <div class="p-3 bg-[#fafaf8] border border-[#ebe9e1] rounded-xl space-y-2.5">
+            <label class="flex items-center gap-3 cursor-pointer">
+              <input type="checkbox" id="chal-d" onchange="saveCurrentDay()" class="w-5 h-5 accent-[#876322] rounded">
+              <span class="text-sm font-medium"><span class="text-xs font-bold text-[#876322] mr-1">D.</span>Mise en pratique d'un des points de l'état d'esprit du Kamikumite</span>
+            </label>
+            <select id="kamikumite-point" onchange="onKamikumiteChange()" class="w-full text-xs bg-white border border-[#ebe9e1] rounded-xl px-3 py-2 text-[#1f2421] focus:outline-none focus:border-[#876322]">
+              <option value="">-- Sélectionnez un point (I à VIII) --</option>
+              <option value="I">I. Du matin au soir, remerciez Dieu Su absolument pour tout.</option>
+              <option value="II">II. Approfondissez et apprenez par l'expérience l'art de Mahikari et les principes divins, avec un état d'esprit d'ouverture à l'égard de la volonté divine. Soyez des personnes qui font connaître activement la Lumière et les enseignements de Dieu.</option>
+              <option value="III">III. Plus vous mûrissez spirituellement, plus vous pratiquez l'humilité du cœur. Ainsi, en éliminant les attitudes arrogantes et tout désir de vouloir paraître, vous serez capables de garder le sourire à tout moment. L'harmonie régnera alors dans votre famille et avec les autres.</option>
+              <option value="IV">IV. Lorsque l'amont d'un fleuve est purifié, son aval l'est aussi naturellement. Devant les enfants de Dieu qui s'efforcent de se purifier, de s'élever spirituellement et d'abandonner toute attitude d'égocentrisme en vue de réaliser leur renaissance spirituelle, s'ouvre le chemin issu de la Loi merveilleuse et mystérieuse de Dieu, le raccourci leur permettant d'atteindre l'état de non-maladie, d'harmonie et un cadre de vie stable matériellement.</option>
+              <option value="V">V. Faites preuve d'amour attentionné et de véritable sincérité dans vos paroles et votre comportement. Sans jamais oublier l'importance d'œuvrer pour le salut des autres, et en manifestant concrètement l'amour altruiste à travers vos actes, pratiquez toujours avec sérieux l'art de Mahikari.</option>
+              <option value="VI">VI. Réalisez l'unité avec Dieu et avec les maîtres Yo afin que la puissance de Dieu Su soit donnée à toute l'humanité et que les enseignements qui aideront toutes les religions à faire retour à leur origine commune se répandent. Soyez des kamikumite qui travaillent à l'accomplissement du grand Programme de Dieu Su sur la terre. Vous lever spontanément afin d'être utiles à Dieu constitue la pratique spirituelle qui vous permet d'être purifiés.</option>
+              <option value="VII">VII. Voici le moment de la grande reconstruction du monde ! Unissez-vous solidement dans l'harmonie par l'amour en vous consolidant autour du centre dans vos cœurs et en respectant l'ordre juste. Faites retentir les cloches qui annoncent la civilisation de la Lumière basée sur les principes divins ! C'est l'aube de la civilisation spirituelle, la civilisation du croisement, l'aurore du monde des nouveaux et véritables siècles sacrés !</option>
+              <option value="VIII">VIII. Accomplissez trois missions en vue de l'expansion de la grande œuvre divine sur la terre : — Servir en tant qu'alun spirituel pour purifier les âmes de tous les êtres humains et éliminer leurs vibrations spirituelles nocives. — Servir en tant que transfuseur spirituel pour les âmes de tous les êtres humains, recouvertes d'impuretés, et dont l'énergie spirituelle s'est fanée. — Dévier, comme le ferait une planche, le courant impétueux qui a entraîné l'humanité vers des semblants de vérité et un mode de vie qui s'oppose aux principes divins.</option>
+            </select>
+            <!-- Aperçu du texte complet du point sélectionné -->
+            <div id="kamikumite-text-box" class="hidden text-[11px] leading-relaxed text-[#4b524d] bg-white border border-[#e3d7be] rounded-xl p-3 italic"></div>
+          </div>
+        </div>
+
+        <!-- Planche des points du corps (interactive) -->
+        <div class="pt-3 border-t border-[#f0eee8] space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-bold text-[#1f2421]">Points de purification (1 à 27)</h3>
+            </div>
+            <button type="button" onclick="clearBodyPoints()" class="text-[11px] font-semibold text-[#656d67] hover:text-[#1f2421] underline">
+              Effacer les points
+            </button>
+          </div>
+          <p class="text-[11px] text-[#656d67]">Cliquez directement sur un point du schéma <strong>ou</strong> cochez-le dans la liste juste en dessous.</p>
+          <div class="grid grid-cols-1 gap-4 bg-[#fafaf8] border border-[#ebe9e1] rounded-xl p-2 sm:p-4">
+            <!-- FACE (silhouette humaine agrandie et fidèle) -->
+            <div class="flex flex-col items-center bg-white border border-[#f0eee8] rounded-xl p-2 sm:p-4">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#876322] mb-2">Face (8 à 21)</span>
+              <svg viewBox="0 0 260 360" class="w-full h-auto select-none">
+                <!-- Silhouette Face anatomique complète -->
+                <g fill="#f2ece4" stroke="#4a4038" stroke-width="1.25" stroke-linejoin="round" stroke-linecap="round">
+                  <!-- Tête, oreilles & cheveux -->
+                  <path d="M113,26 C113,11 121,8 130,8 C139,8 147,11 147,26 C147,42 138,51 130,52 C122,51 113,42 113,26 Z"/>
+                  <path d="M113,28 C110,27 110,36 114,36 M147,28 C150,27 150,36 146,36" fill="#f2ece4"/>
+                  <!-- Cou -->
+                  <path d="M122,50 L122,61 C122,63 138,63 138,61 L138,50 Z"/>
+                  <!-- Torse, bras, bassin & jambes -->
+                  <path d="M122,61 C111,64 96,68 90,74 C85,79 81,96 77,116 C74,132 71,148 67,160 C65,165 66,172 69,174 C72,176 76,174 79,167 C82,158 84,142 87,128 C90,115 94,101 97,94 C99,110 99,126 101,140 C103,152 103,160 100,174 C96,190 95,204 97,222 C99,240 102,262 105,286 C106,298 106,308 105,316 L118,316 C120,298 122,276 123,254 C124,234 126,214 127,204 C128,200 132,200 133,204 C134,214 136,234 137,254 C138,276 140,298 142,316 L155,316 C154,308 154,298 155,286 C158,262 161,240 163,222 C165,204 164,190 160,174 C157,160 157,152 159,140 C161,126 161,110 163,94 C166,101 170,115 173,128 C176,142 178,158 181,167 C184,174 188,176 191,174 C194,172 195,165 193,160 C189,148 186,132 183,116 C179,96 175,79 170,74 C164,68 149,64 138,61"/>
+                  <!-- Pieds -->
+                  <path d="M105,316 C101,320 96,326 98,330 C100,333 114,332 119,327 C121,324 120,319 118,316 Z"/>
+                  <path d="M155,316 C159,320 164,326 162,330 C160,333 146,332 141,327 C139,324 140,319 142,316 Z"/>
+                </g>
+
+                <!-- Détails visage & côtes légers -->
+                <g stroke="#6b5e53" stroke-width="0.8" fill="none">
+                  <path d="M121,29 Q124,27.5 127,29"/>
+                  <path d="M133,29 Q136,27.5 139,29"/>
+                  <path d="M130,30 L129,37 L131,37"/>
+                  <path d="M126,42 Q130,43.5 134,42"/>
+                  <!-- Côtes -->
+                  <path d="M106,108 Q112,110 116,110 M105,114 Q111,116 117,116 M104,120 Q111,122 118,122"/>
+                  <path d="M154,108 Q148,110 144,110 M155,114 Q149,116 143,116 M156,120 Q149,122 142,122"/>
+                  <!-- Lignes pointillées 4-5cm -->
+                  <line x1="121" y1="138" x2="121" y2="152" stroke="#876322" stroke-dasharray="2 2"/>
+                  <line x1="139" y1="138" x2="139" y2="152" stroke="#876322" stroke-dasharray="2 2"/>
+                </g>
+                <text x="121" y="136" font-size="6.5" fill="#4a4038" text-anchor="middle">4-5cm</text>
+                <text x="145" y="148" font-size="6.5" fill="#4a4038">4-5cm</text>
+
+                <!-- 8 Milieu du front -->
+                <g class="body-point cursor-pointer" data-point="8" onclick="toggleBodyPoint('8')">
+                  <line x1="126" y1="22" x2="72" y2="22" stroke="#876322" stroke-width="0.8" stroke-dasharray="2 2"/>
+                  <circle cx="130" cy="22" r="4.2" fill="#fff" stroke="#876322" stroke-width="1.6"/>
+                  <text x="6" y="25" font-size="8.5" font-weight="bold" fill="#876322">8 Milieu du front</text>
+                </g>
+                <!-- 9 Coin de l'œil -->
+                <g class="body-point cursor-pointer" data-point="9" onclick="toggleBodyPoint('9')">
+                  <line x1="122" y1="32" x2="72" y2="38" stroke="#876322" stroke-width="0.8" stroke-dasharray="2 2"/>
+                  <circle cx="125" cy="31" r="3.4" fill="#fff" stroke="#876322" stroke-width="1.4"/>
+                  <circle cx="135" cy="31" r="3.4" fill="#fff" stroke="#876322" stroke-width="1.4"/>
+                  <text x="6" y="40" font-size="8.5" font-weight="bold" fill="#876322">9 Coin de l'œil</text>
+                </g>
+                <!-- 10 Derrière la clavicule -->
+                <g class="body-point cursor-pointer" data-point="10" onclick="toggleBodyPoint('10')">
+                  <line x1="100" y1="68" x2="66" y2="62" stroke="#876322" stroke-width="0.8" stroke-dasharray="2 2"/>
+                  <line x1="160" y1="68" x2="205" y2="62" stroke="#876322" stroke-width="0.8" stroke-dasharray="2 2"/>
+                  <ellipse cx="111" cy="68" rx="9" ry="3.2" fill="#fff" stroke="#876322" stroke-width="1.5"/>
+                  <ellipse cx="149" cy="68" rx="9" ry="3.2" fill="#fff" stroke="#876322" stroke-width="1.5"/>
+                  <text x="6" y="65" font-size="8" font-weight="bold" fill="#876322">10 Clavicule</text>
+                  <text x="209" y="65" font-size="8" font-weight="bold" fill="#876322">10</text>
+                </g>
+                <!-- 11 Région des seins -->
+                <g class="body-point cursor-pointer" data-point="11" onclick="toggleBodyPoint('11')">
+                  <line x1="104" y1="96" x2="66" y2="92" stroke="#876322" stroke-width="0.8" stroke-dasharray="2 2"/>
+                  <line x1="156" y1="96" x2="205" y2="92" stroke="#876322" stroke-width="0.8" stroke-dasharray="2 2"/>
+                  <ellipse cx="113" cy="96" rx="6.8" ry="12" transform="rotate(-18 113 96)" fill="#fff" stroke="#876322" stroke-width="1.5"/>
+                  <ellipse cx="147" cy="96" rx="6.8" ry="12" transform="rotate(18 147 96)" fill="#fff" stroke="#876322" stroke-width="1.5"/>
+                  <text x="6" y="95" font-size="8" font-weight="bold" fill="#876322">11 Seins</text>
+                  <text x="209" y="95" font-size="8" font-weight="bold" fill="#876322">11</text>
+                </g>
+                <!-- 16 Cardia -->
+                <g class="body-point cursor-pointer" data-point="16" onclick="toggleBodyPoint('16')">
+                  <line x1="122" y1="120" x2="66" y2="116" stroke="#876322" stroke-width="0.8" stroke-dasharray="2 2"/>
+                  <polygon points="130,111 121,125 139,125" fill="#fff" stroke="#876322" stroke-width="1.5"/>
+                  <text x="6" y="119" font-size="8" font-weight="bold" fill="#876322">16 Cardia</text>
+                </g>
+                <!-- 14 Pylore -->
+                <g class="body-point cursor-pointer" data-point="14" onclick="toggleBodyPoint('14')">
+                  <line x1="115" y1="133" x2="66" y2="133" stroke="#876322" stroke-width="0.8" stroke-dasharray="2 2"/>
+                  <circle cx="119" cy="133" r="4" fill="#fff" stroke="#876322" stroke-width="1.5"/>
+                  <text x="6" y="136" font-size="8" font-weight="bold" fill="#876322">14 Pylore</text>
+                </g>
+                <!-- 12 -->
+                <g class="body-point cursor-pointer" data-point="12" onclick="toggleBodyPoint('12')">
+                  <line x1="134" y1="133" x2="205" y2="124" stroke="#876322" stroke-width="0.8" stroke-dasharray="2 2"/>
+                  <circle cx="130" cy="133" r="4" fill="#fff" stroke="#876322" stroke-width="1.5"/>
+                  <text x="209" y="127" font-size="8" font-weight="bold" fill="#876322">12</text>
+                </g>
+                <!-- 15 Hanches -->
+                <g class="body-point cursor-pointer" data-point="15" onclick="toggleBodyPoint('15')">
+                  <line x1="96" y1="158" x2="66" y2="154" stroke="#876322" stroke-width="0.8" stroke-dasharray="2 2"/>
+                  <line x1="164" y1="158" x2="205" y2="154" stroke="#876322" stroke-width="0.8" stroke-dasharray="2 2"/>
+                  <circle cx="101" cy="158" r="4.2" fill="#fff" stroke="#876322" stroke-width="1.5"/>
+                  <circle cx="159" cy="158" r="4.2" fill="#fff" stroke="#876322" stroke-width="1.5"/>
+                  <text x="6" y="157" font-size="8" font-weight="bold" fill="#876322">15 Hanches</text>
+                  <text x="209" y="157" font-size="8" font-weight="bold" fill="#876322">15</text>
+                </g>
+                <!-- 13 Nombril -->
+                <g class="body-point cursor-pointer" data-point="13" onclick="toggleBodyPoint('13')">
+                  <line x1="135" y1="154" x2="205" y2="156" stroke="#876322" stroke-width="0.8" stroke-dasharray="2 2"/>
+                  <circle cx="130" cy="154" r="4" fill="#fff" stroke="#876322" stroke-width="1.5"/>
+                  <text x="209" y="159" font-size="8" font-weight="bold" fill="#876322">13 Nombril</text>
+                </g>
+                <!-- 17 Uretères -->
+                <g class="body-point cursor-pointer" data-point="17" onclick="toggleBodyPoint('17')">
+                  <line x1="115" y1="164" x2="66" y2="170" stroke="#876322" stroke-width="0.8" stroke-dasharray="2 2"/>
+                  <line x1="145" y1="164" x2="205" y2="170" stroke="#876322" stroke-width="0.8" stroke-dasharray="2 2"/>
+                  <path d="M116,152 L123,176" stroke="#876322" stroke-width="2.5" stroke-dasharray="3 2" stroke-linecap="round"/>
+                  <path d="M144,152 L137,176" stroke="#876322" stroke-width="2.5" stroke-dasharray="3 2" stroke-linecap="round"/>
+                  <text x="6" y="173" font-size="8" font-weight="bold" fill="#876322">17 Uretères</text>
+                  <text x="209" y="173" font-size="8" font-weight="bold" fill="#876322">17</text>
+                </g>
+                <!-- 18 Vessie -->
+                <g class="body-point cursor-pointer" data-point="18" onclick="toggleBodyPoint('18')">
+                  <line x1="124" y1="184" x2="66" y2="206" stroke="#876322" stroke-width="0.8" stroke-dasharray="2 2"/>
+                  <circle cx="130" cy="184" r="4.5" fill="#fff" stroke="#876322" stroke-width="1.5"/>
+                  <text x="6" y="209" font-size="8" font-weight="bold" fill="#876322">18 Vessie</text>
+                </g>
+                <!-- 19 Aine -->
+                <g class="body-point cursor-pointer" data-point="19" onclick="toggleBodyPoint('19')">
+                  <line x1="110" y1="184" x2="66" y2="188" stroke="#876322" stroke-width="0.8" stroke-dasharray="2 2"/>
+                  <line x1="150" y1="184" x2="205" y2="188" stroke="#876322" stroke-width="0.8" stroke-dasharray="2 2"/>
+                  <line x1="108" y1="176" x2="120" y2="192" stroke="#876322" stroke-width="4" stroke-linecap="round"/>
+                  <line x1="152" y1="176" x2="140" y2="192" stroke="#876322" stroke-width="4" stroke-linecap="round"/>
+                  <text x="6" y="191" font-size="8" font-weight="bold" fill="#876322">19 Aine</text>
+                  <text x="209" y="191" font-size="8" font-weight="bold" fill="#876322">19</text>
+                </g>
+                <!-- 20 Face interne des cuisses -->
+                <g class="body-point cursor-pointer" data-point="20" onclick="toggleBodyPoint('20')">
+                  <line x1="115" y1="226" x2="66" y2="232" stroke="#876322" stroke-width="0.8" stroke-dasharray="2 2"/>
+                  <line x1="145" y1="226" x2="205" y2="232" stroke="#876322" stroke-width="0.8" stroke-dasharray="2 2"/>
+                  <rect x="115" y="212" width="5.5" height="32" rx="2.8" fill="#fff" stroke="#876322" stroke-width="1.5"/>
+                  <rect x="139.5" y="212" width="5.5" height="32" rx="2.8" fill="#fff" stroke="#876322" stroke-width="1.5"/>
+                  <text x="6" y="235" font-size="8" font-weight="bold" fill="#876322">20 Cuisses</text>
+                  <text x="209" y="235" font-size="8" font-weight="bold" fill="#876322">20</text>
+                </g>
+                <!-- 21 Chevilles -->
+                <g class="body-point cursor-pointer" data-point="21" onclick="toggleBodyPoint('21')">
+                  <line x1="106" y1="306" x2="66" y2="306" stroke="#876322" stroke-width="0.8" stroke-dasharray="2 2"/>
+                  <line x1="154" y1="306" x2="205" y2="306" stroke="#876322" stroke-width="0.8" stroke-dasharray="2 2"/>
+                  <circle cx="110" cy="306" r="4.2" fill="#fff" stroke="#876322" stroke-width="1.5"/>
+                  <circle cx="150" cy="306" r="4.2" fill="#fff" stroke="#876322" stroke-width="1.5"/>
+                  <text x="6" y="309" font-size="8" font-weight="bold" fill="#876322">21 Chevilles</text>
+                  <text x="209" y="309" font-size="8" font-weight="bold" fill="#876322">21</text>
+                </g>
+              </svg>
+            </div>
+
+            <!-- DOS (silhouette humaine agrandie et fidèle) -->
+            <div class="flex flex-col items-center bg-white border border-[#f0eee8] rounded-xl p-2 sm:p-4">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#876322] mb-2">Dos (1 à 7, 22, 26)</span>
+              <svg viewBox="0 0 260 360" class="w-full h-auto select-none">
+                <!-- Silhouette Dos anatomique -->
+                <g fill="#f2ece4" stroke="#4a4038" stroke-width="1.25" stroke-linejoin="round" stroke-linecap="round">
+                  <path d="M113,26 C113,11 121,8 130,8 C139,8 147,11 147,26 C147,42 138,51 130,52 C122,51 113,42 113,26 Z"/>
+                  <path d="M122,50 L122,61 C122,63 138,63 138,61 L138,50 Z"/>
+                  <path d="M122,61 C111,64 96,68 90,74 C85,79 81,96 77,116 C74,132 71,148 67,160 C65,165 66,172 69,174 C72,176 76,174 79,167 C82,158 84,142 87,128 C90,115 94,101 97,94 C99,110 99,126 101,140 C103,152 103,160 100,174 C96,190 95,204 97,222 C99,240 102,262 105,286 C106,298 106,308 105,316 L118,316 C120,298 122,276 123,254 C124,234 126,214 127,204 C128,200 132,200 133,204 C134,214 136,234 137,254 C138,276 140,298 142,316 L155,316 C154,308 154,298 155,286 C158,262 161,240 163,222 C165,204 164,190 160,174 C157,160 157,152 159,140 C161,126 161,110 163,94 C166,101 170,115 173,128 C176,142 178,158 181,167 C184,174 188,176 191,174 C194,172 195,165 193,160 C189,148 186,132 183,116 C179,96 175,79 170,74 C164,68 149,64 138,61"/>
+                  <path d="M105,316 C101,320 96,326 98,330 C100,333 114,332 119,327 C121,324 120,319 118,316 Z"/>
+                  <path d="M155,316 C159,320 164,326 162,330 C160,333 146,332 141,327 C139,324 140,319 142,316 Z"/>
+                  <!-- Fessier léger -->
+                  <path d="M102,190 C114,202 126,199 130,192 C134,199 146,202 158,190" fill="none" stroke="#8a7f72" stroke-width="0.9"/>
+                </g>
+
+                <!-- 7 Région occipitale / bulbe -->
+                <g class="body-point cursor-pointer" data-point="7" onclick="toggleBodyPoint('7')">
+                  <line x1="120" y1="36" x2="66" y2="36" stroke="#876322" stroke-width="0.8" stroke-dasharray="2 2"/>
+                  <line x1="140" y1="36" x2="196" y2="32" stroke="#876322" stroke-width="0.8" stroke-dasharray="2 2"/>
+                  <circle cx="125" cy="36" r="2.8" fill="#fff" stroke="#876322" stroke-width="1.3"/>
+                  <circle cx="135" cy="36" r="2.8" fill="#fff" stroke="#876322" stroke-width="1.3"/>
+                  <circle cx="124" cy="43" r="3.2" fill="#fff" stroke="#876322" stroke-width="1.4"/>
+                  <circle cx="136" cy="43" r="3.2" fill="#fff" stroke="#876322" stroke-width="1.4"/>
+                  <text x="48" y="39" font-size="8" font-weight="bold" fill="#876322">7</text>
+                  <text x="200" y="35" font-size="7.5" font-weight="bold" fill="#876322">7 Occiput / bulbe</text>
+                </g>
+                <!-- 6 Vertèbres cervicales -->
+                <g class="body-point cursor-pointer" data-point="6" onclick="toggleBodyPoint('6')">
+                  <line x1="124" y1="58" x2="66" y2="56" stroke="#876322" stroke-width="0.8" stroke-dasharray="2 2"/>
+                  <line x1="136" y1="58" x2="196" y2="56" stroke="#876322" stroke-width="0.8" stroke-dasharray="2 2"/>
+                  <rect x="124" y="51" width="4" height="14" rx="2" fill="#fff" stroke="#876322" stroke-width="1.4"/>
+                  <rect x="132" y="51" width="4" height="14" rx="2" fill="#fff" stroke="#876322" stroke-width="1.4"/>
+                  <text x="48" y="59" font-size="8" font-weight="bold" fill="#876322">6</text>
+                  <text x="200" y="59" font-size="8" font-weight="bold" fill="#876322">6 Cervicales</text>
+                </g>
+                <!-- 5 Région de l'épaule -->
+                <g class="body-point cursor-pointer" data-point="5" onclick="toggleBodyPoint('5')">
+                  <line x1="98" y1="72" x2="66" y2="74" stroke="#876322" stroke-width="0.8" stroke-dasharray="2 2"/>
+                  <line x1="162" y1="72" x2="196" y2="74" stroke="#876322" stroke-width="0.8" stroke-dasharray="2 2"/>
+                  <line x1="96" y1="73" x2="115" y2="68" stroke="#876322" stroke-width="4.5" stroke-linecap="round"/>
+                  <line x1="164" y1="73" x2="145" y2="68" stroke="#876322" stroke-width="4.5" stroke-linecap="round"/>
+                  <text x="48" y="77" font-size="8" font-weight="bold" fill="#876322">5</text>
+                  <text x="200" y="77" font-size="8" font-weight="bold" fill="#876322">5 Épaule</text>
+                </g>
+                <!-- 4 Face interne omoplate -->
+                <g class="body-point cursor-pointer" data-point="4" onclick="toggleBodyPoint('4')">
+                  <line x1="100" y1="98" x2="66" y2="96" stroke="#876322" stroke-width="0.8" stroke-dasharray="2 2"/>
+                  <line x1="160" y1="98" x2="196" y2="96" stroke="#876322" stroke-width="0.8" stroke-dasharray="2 2"/>
+                  <circle cx="101" cy="91" r="4.2" fill="#fff" stroke="#876322" stroke-width="1.4"/>
+                  <circle cx="159" cy="91" r="4.2" fill="#fff" stroke="#876322" stroke-width="1.4"/>
+                  <path d="M118,86 Q113,98 106,108" fill="none" stroke="#876322" stroke-width="4.5" stroke-linecap="round"/>
+                  <path d="M142,86 Q147,98 154,108" fill="none" stroke="#876322" stroke-width="4.5" stroke-linecap="round"/>
+                  <text x="48" y="99" font-size="8" font-weight="bold" fill="#876322">4</text>
+                  <text x="200" y="99" font-size="8" font-weight="bold" fill="#876322">4 Omoplate</text>
+                </g>
+                <!-- 3 Région postérieure du cœur -->
+                <g class="body-point cursor-pointer" data-point="3" onclick="toggleBodyPoint('3')">
+                  <line x1="126" y1="114" x2="196" y2="116" stroke="#876322" stroke-width="0.8" stroke-dasharray="2 2"/>
+                  <ellipse cx="119" cy="114" rx="4.5" ry="5.5" transform="rotate(18 119 114)" fill="#fff" stroke="#876322" stroke-width="1.5"/>
+                  <text x="200" y="119" font-size="8" font-weight="bold" fill="#876322">3 Cœur</text>
+                </g>
+                <!-- 2 Région postérieure estomac/pancréas -->
+                <g class="body-point cursor-pointer" data-point="2" onclick="toggleBodyPoint('2')">
+                  <line x1="116" y1="128" x2="66" y2="128" stroke="#876322" stroke-width="0.8" stroke-dasharray="2 2"/>
+                  <line x1="144" y1="128" x2="196" y2="132" stroke="#876322" stroke-width="0.8" stroke-dasharray="2 2"/>
+                  <circle cx="122" cy="128" r="4.2" fill="#fff" stroke="#876322" stroke-width="1.5"/>
+                  <circle cx="138" cy="128" r="4.2" fill="#fff" stroke="#876322" stroke-width="1.5"/>
+                  <text x="48" y="131" font-size="8" font-weight="bold" fill="#876322">2</text>
+                  <text x="200" y="135" font-size="8" font-weight="bold" fill="#876322">2 Estomac</text>
+                </g>
+                <!-- 1 Région postérieure des reins -->
+                <g class="body-point cursor-pointer" data-point="1" onclick="toggleBodyPoint('1')">
+                  <line x1="156" y1="158" x2="196" y2="162" stroke="#876322" stroke-width="0.8" stroke-dasharray="2 2"/>
+                  <path d="M106,144 Q130,132 154,144 Q161,164 150,170 Q130,176 110,170 Q99,164 106,144 Z" fill="#ebd2c0" stroke="#876322" stroke-width="1.8" stroke-dasharray="3 2"/>
+                  <text x="130" y="159" text-anchor="middle" font-size="12" font-weight="bold" fill="#876322">1</text>
+                  <text x="200" y="165" font-size="8" font-weight="bold" fill="#876322">1 Reins ★</text>
+                </g>
+                <!-- 26 Région de l'anus -->
+                <g class="body-point cursor-pointer" data-point="26" onclick="toggleBodyPoint('26')">
+                  <line x1="136" y1="192" x2="196" y2="196" stroke="#876322" stroke-width="0.8" stroke-dasharray="2 2"/>
+                  <circle cx="130" cy="192" r="4.8" fill="#fff" stroke="#876322" stroke-width="1.5"/>
+                  <text x="200" y="199" font-size="8" font-weight="bold" fill="#876322">26 Anus</text>
+                </g>
+                <!-- 22 Dessous pliure du genou -->
+                <g class="body-point cursor-pointer" data-point="22" onclick="toggleBodyPoint('22')">
+                  <line x1="106" y1="262" x2="66" y2="262" stroke="#876322" stroke-width="0.8" stroke-dasharray="2 2"/>
+                  <line x1="154" y1="262" x2="196" y2="262" stroke="#876322" stroke-width="0.8" stroke-dasharray="2 2"/>
+                  <ellipse cx="112" cy="262" rx="5.5" ry="3.8" fill="#fff" stroke="#876322" stroke-width="1.5"/>
+                  <ellipse cx="148" cy="262" rx="5.5" ry="3.8" fill="#fff" stroke="#876322" stroke-width="1.5"/>
+                  <text x="42" y="265" font-size="8" font-weight="bold" fill="#876322">22</text>
+                  <text x="200" y="260" font-size="7.5" font-weight="bold" fill="#876322">22 Genou</text>
+                  <text x="200" y="269" font-size="6.5" fill="#656d67">(3 à 6 cm dessous)</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <!-- PROFIL TÊTE & SCHÉMA ESTOMAC (agrandis et fidèles) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Profil de la tête -->
+            <div class="flex flex-col items-center bg-white border border-[#f0eee8] rounded-xl p-3">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#876322] mb-1.5">Profil de la tête (23, 24, 25, 27)</span>
+              <svg viewBox="0 0 240 120" class="w-full h-auto select-none">
+                <path d="M98,18 Q143,14 150,54 Q150,84 136,108 L96,108 Q98,94 92,88 Q82,88 82,78 L80,68 L74,62 L80,54 Q82,26 98,18 Z" fill="#f2ece4" stroke="#4a4038" stroke-width="1.3"/>
+                <path d="M122,54 Q130,52 128,68 Q124,74 120,70" fill="none" stroke="#4a4038" stroke-width="1.3"/>
+                <g class="body-point cursor-pointer" data-point="25" onclick="toggleBodyPoint('25')">
+                  <line x1="100" y1="48" x2="66" y2="48" stroke="#876322" stroke-width="0.8" stroke-dasharray="2 2"/>
+                  <circle cx="104" cy="48" r="4.6" fill="#fff" stroke="#876322" stroke-width="1.6"/>
+                  <text x="16" y="51" font-size="8.5" font-weight="bold" fill="#876322">25 Tempe</text>
+                </g>
+                <g class="body-point cursor-pointer" data-point="24" onclick="toggleBodyPoint('24')">
+                  <line x1="100" y1="82" x2="66" y2="82" stroke="#876322" stroke-width="0.8" stroke-dasharray="2 2"/>
+                  <circle cx="104" cy="82" r="4.6" fill="#fff" stroke="#876322" stroke-width="1.6"/>
+                  <text x="4" y="85" font-size="8.5" font-weight="bold" fill="#876322">24 Maxillaire</text>
+                </g>
+                <g class="body-point cursor-pointer" data-point="27" onclick="toggleBodyPoint('27')">
+                  <line x1="128" y1="76" x2="152" y2="76" stroke="#876322" stroke-width="0.8" stroke-dasharray="2 2"/>
+                  <circle cx="124" cy="76" r="4.3" fill="#fff" stroke="#876322" stroke-width="1.6"/>
+                  <text x="155" y="79" font-size="8.5" font-weight="bold" fill="#876322">27 Sous le lobe</text>
+                </g>
+                <g class="body-point cursor-pointer" data-point="23" onclick="toggleBodyPoint('23')">
+                  <line x1="126" y1="96" x2="152" y2="96" stroke="#876322" stroke-width="0.8" stroke-dasharray="2 2"/>
+                  <rect x="120" y="84" width="6" height="22" rx="3" transform="rotate(-12 120 84)" fill="#fff" stroke="#876322" stroke-width="1.6"/>
+                  <text x="155" y="99" font-size="8.5" font-weight="bold" fill="#876322">23 Côté du cou</text>
+                </g>
+              </svg>
+            </div>
+
+            <!-- Schéma Estomac (16 Cardia / 14 Pylore) -->
+            <div class="flex flex-col items-center bg-white border border-[#f0eee8] rounded-xl p-3">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#876322] mb-1.5">Estomac (14 & 16)</span>
+              <svg viewBox="0 0 240 120" class="w-full h-auto select-none">
+                <path d="M108,16 L108,38 C108,48 122,52 122,68 C122,92 98,104 72,102 C56,101 44,94 42,84 C40,74 34,74 30,86 L24,84 C28,64 46,64 52,78 C55,86 64,89 76,89 C92,89 102,80 100,66 C98,52 94,48 94,38 L94,16" fill="#e5d9cc" stroke="#4a4038" stroke-width="1.4" stroke-linejoin="round"/>
+                <g class="body-point cursor-pointer" data-point="16" onclick="toggleBodyPoint('16')">
+                  <line x1="108" y1="30" x2="146" y2="30" stroke="#876322" stroke-width="0.9" stroke-dasharray="2 2"/>
+                  <circle cx="101" cy="30" r="4.5" fill="#fff" stroke="#876322" stroke-width="1.6"/>
+                  <text x="150" y="33" font-size="8.5" font-weight="bold" fill="#876322">16 Cardia</text>
+                  <text x="150" y="42" font-size="6.8" fill="#656d67">(entrée de l'estomac)</text>
+                </g>
+                <g class="body-point cursor-pointer" data-point="14" onclick="toggleBodyPoint('14')">
+                  <line x1="36" y1="74" x2="36" y2="104" stroke="#876322" stroke-width="0.9" stroke-dasharray="2 2"/>
+                  <circle cx="36" cy="74" r="4.5" fill="#fff" stroke="#876322" stroke-width="1.6"/>
+                  <text x="46" y="114" font-size="8.5" font-weight="bold" fill="#876322">14 Pylore (sortie)</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Résumé -->
+          <p id="body-points-summary" class="text-[11px] font-medium text-[#656d67] leading-relaxed">Aucun point sélectionné</p>
+
+          <!-- Tableau de sélection des points (synchronisé avec les schémas) -->
+          <div class="bg-white border border-[#ebe9e1] rounded-xl overflow-hidden">
+            <div class="px-3 py-2 bg-[#f4efe4]/60 border-b border-[#ebe9e1]">
+              <p class="text-xs font-bold text-[#1f2421]">Tableau de sélection des points de purification (1 à 27)</p>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-[#fafaf8] border-b border-[#ebe9e1] text-[10px] uppercase tracking-wider text-[#656d67]">
+                    <th class="py-2 px-2.5 text-center w-12">Choix</th>
+                    <th class="py-2 px-2 text-center w-10">N°</th>
+                    <th class="py-2 px-2.5">Point de purification</th>
+                    <th class="py-2 px-2.5 w-24">Vue</th>
+                  </tr>
+                </thead>
+                <tbody id="body-points-table-body" class="divide-y divide-[#f0eee8]">
+                  <!-- Rempli dynamiquement par JavaScript -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Champ Ressenti & particularités -->
+        <div class="pt-3 border-t border-[#f0eee8] space-y-1.5">
+          <label for="daily-notes" class="block text-xs font-bold text-[#1f2421]">
+            Ressenti & particularités du jour
+          </label>
+          <textarea id="daily-notes" rows="3" oninput="saveCurrentDay()" placeholder="Décrivez comment vous vous êtes senti(e) ce jour-là, vos observations ou particularités..." class="w-full text-xs bg-[#fafaf8] border border-[#ebe9e1] rounded-xl px-3 py-2.5 text-[#1f2421] focus:outline-none focus:border-[#876322]"></textarea>
+        </div>
+
+        <!-- Bouton sauvegarder -->
+        <button type="button" onclick="saveAndNotify()" class="w-full py-3 rounded-xl bg-[#876322] text-white text-sm font-semibold shadow-sm hover:opacity-90 transition">
+          Sauvegarder la journée
+        </button>
+      </section>
+    </main>
+
+    <!-- VUE 2 : Bilan & Historique -->
+    <main id="view-history" class="hidden space-y-4">
+      <section class="card p-4 space-y-3">
+        <h2 class="text-base font-bold text-[#1f2421]">Bilan global</h2>
+        <div id="stats-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center"></div>
+      </section>
+      <section class="card p-4 space-y-3">
+        <h2 class="text-base font-bold text-[#1f2421]">Bilan par année</h2>
+        <div id="yearly-stats" class="space-y-2.5"></div>
+      </section>
+      <section class="card p-4 space-y-3">
+        <h2 class="text-base font-bold text-[#1f2421]">Bilan par mois</h2>
+        <div id="monthly-stats" class="space-y-2.5"></div>
+      </section>
+      <section class="card p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold text-[#1f2421]">Points de Okiyome les plus fréquents</h2>
+          <span id="top-points-badge" class="text-[11px] font-semibold bg-[#f4efe4] text-[#876322] px-2.5 py-0.5 rounded-full">0 point</span>
+        </div>
+        <div id="top-points-list" class="space-y-2.5"></div>
+      </section>
+      <section class="card p-4 space-y-3">
+        <h2 class="text-base font-bold text-[#1f2421]">Historique détaillé</h2>
+        <div id="history-list" class="space-y-2.5"></div>
+      </section>
+    </main>
+
+    <!-- VUE 3 : Export -->
+    <main id="view-export" class="hidden space-y-4">
+      <section class="card p-4 space-y-3">
+        <h2 class="text-base font-bold text-[#1f2421]">Exporter mes informations</h2>
+        <p class="text-xs text-[#656d67]">Téléchargez l'ensemble de votre suivi ou copiez un résumé texte.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <button onclick="exportCSV()" class="py-2.5 px-3 rounded-xl bg-[#876322] text-white text-xs font-semibold hover:opacity-90 transition">Exporter CSV (Excel)</button>
+          <button onclick="exportJSON()" class="py-2.5 px-3 rounded-xl bg-[#1f2421] text-white text-xs font-semibold hover:opacity-90 transition">Sauvegarde JSON</button>
+          <button onclick="copySummaryText()" class="py-2.5 px-3 rounded-xl bg-[#f4efe4] text-[#876322] text-xs font-semibold hover:bg-[#eaddc3] transition">Copier le résumé</button>
+        </div>
+        <!-- Aperçu du CSV généré (utile si le téléchargement est bloqué dans l'aperçu) -->
+        <div id="csv-preview-box" class="hidden pt-3 border-t border-[#f0eee8] space-y-2">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-bold text-[#1f2421]">Contenu CSV généré</p>
+            <button type="button" onclick="copyCSVContent()" class="text-[11px] font-semibold bg-[#f4efe4] text-[#876322] hover:bg-[#eaddc3] px-2.5 py-1 rounded-lg transition">
+              Copier le CSV
+            </button>
+          </div>
+          <textarea id="csv-preview-text" readonly rows="6" class="w-full text-[11px] font-mono bg-[#fafaf8] border border-[#ebe9e1] rounded-xl p-2.5 text-[#1f2421] focus:outline-none"></textarea>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'suivi_pratique_data_v1';
+    let allData = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    let currentDate = new Date().toISOString().split('T')[0];
+
+    const KAMIKUMITE_TEXTS = {
+      I: "I. Du matin au soir, remerciez Dieu Su absolument pour tout.",
+      II: "II. Approfondissez et apprenez par l'expérience l'art de Mahikari et les principes divins, avec un état d'esprit d'ouverture à l'égard de la volonté divine. Soyez des personnes qui font connaître activement la Lumière et les enseignements de Dieu.",
+      III: "III. Plus vous mûrissez spirituellement, plus vous pratiquez l'humilité du cœur. Ainsi, en éliminant les attitudes arrogantes et tout désir de vouloir paraître, vous serez capables de garder le sourire à tout moment. L'harmonie régnera alors dans votre famille et avec les autres.",
+      IV: "IV. Lorsque l'amont d'un fleuve est purifié, son aval l'est aussi naturellement. Devant les enfants de Dieu qui s'efforcent de se purifier, de s'élever spirituellement et d'abandonner toute attitude d'égocentrisme en vue de réaliser leur renaissance spirituelle, s'ouvre le chemin issu de la Loi merveilleuse et mystérieuse de Dieu, le raccourci leur permettant d'atteindre l'état de non-maladie, d'harmonie et un cadre de vie stable matériellement.",
+      V: "V. Faites preuve d'amour attentionné et de véritable sincérité dans vos paroles et votre comportement. Sans jamais oublier l'importance d'œuvrer pour le salut des autres, et en manifestant concrètement l'amour altruiste à travers vos actes, pratiquez toujours avec sérieux l'art de Mahikari.",
+      VI: "VI. Réalisez l'unité avec Dieu et avec les maîtres Yo afin que la puissance de Dieu Su soit donnée à toute l'humanité et que les enseignements qui aideront toutes les religions à faire retour à leur origine commune se répandent. Soyez des kamikumite qui travaillent à l'accomplissement du grand Programme de Dieu Su sur la terre. Vous lever spontanément afin d'être utiles à Dieu constitue la pratique spirituelle qui vous permet d'être purifiés.",
+      VII: "VII. Voici le moment de la grande reconstruction du monde ! Unissez-vous solidement dans l'harmonie par l'amour en vous consolidant autour du centre dans vos cœurs et en respectant l'ordre juste. Faites retentir les cloches qui annoncent la civilisation de la Lumière basée sur les principes divins ! C'est l'aube de la civilisation spirituelle, la civilisation du croisement, l'aurore du monde des nouveaux et véritables siècles sacrés !",
+      VIII: "VIII. Accomplissez trois missions en vue de l'expansion de la grande œuvre divine sur la terre : — Servir en tant qu'alun spirituel pour purifier les âmes de tous les êtres humains et éliminer leurs vibrations spirituelles nocives. — Servir en tant que transfuseur spirituel pour les âmes de tous les êtres humains, recouvertes d'impuretés, et dont l'énergie spirituelle s'est fanée. — Dévier, comme le ferait une planche, le courant impétueux qui a entraîné l'humanité vers des semblants de vérité et un mode de vie qui s'oppose aux principes divins."
+    };
+
+    function getDefaultDay() {
+      return {
+        transmission: 0,
+        reception: 0,
+        mikumite: 0,
+        centreDojo: false,
+        ceremonie: false,
+        shidobu: false,
+        paris: false,
+        lieusaint: false,
+        cours: false,
+        chalA: false,
+        chalB: false,
+        gohoshi: false,
+        gohoshiDetails: '',
+        chalD: false,
+        kamikumitePoint: '',
+        bodyPoints: [],
+        dailyNotes: ''
+      };
+    }
+
+    function updateKamikumiteTextBox(val) {
+      const box = document.getElementById('kamikumite-text-box');
+      if (val && KAMIKUMITE_TEXTS[val]) {
+        box.textContent = KAMIKUMITE_TEXTS[val];
+        box.classList.remove('hidden');
+      } else {
+        box.textContent = '';
+        box.classList.add('hidden');
+      }
+    }
+
+    const POINT_LABELS = {
+      '1': '1. Reins (principale)',
+      '2': '2. Estomac / pancréas (dos)',
+      '3': '3. Cœur (dos)',
+      '4': '4. Face interne omoplate',
+      '5': '5. Région de l\'épaule',
+      '6': '6. Vertèbres cervicales',
+      '7': '7. Région occipitale / bulbe',
+      '8': '8. Milieu du front',
+      '9': '9. Coin de l\'œil',
+      '10': '10. Derrière la clavicule',
+      '11': '11. Région des seins',
+      '12': '12. Abdomen latéral',
+      '13': '13. Nombril',
+      '14': '14. Pylore',
+      '15': '15. Hanches',
+      '16': '16. Cardia',
+      '17': '17. Uretères',
+      '18': '18. Vessie',
+      '19': '19. Aine',
+      '20': '20. Face interne des cuisses',
+      '21': '21. Chevilles',
+      '22': '22. Dessous pliure du genou',
+      '23': '23. Sous l\'oreille / côté du cou',
+      '24': '24. Maxillaire inférieur',
+      '25': '25. Tempe',
+      '26': '26. Région de l\'anus',
+      '27': '27. Sous le lobe de l\'oreille'
+    };
+
+    const POINT_ZONES = {
+      '1': 'Dos', '2': 'Dos', '3': 'Dos', '4': 'Dos', '5': 'Dos', '6': 'Dos', '7': 'Dos',
+      '8': 'Face', '9': 'Face', '10': 'Face', '11': 'Face', '12': 'Face', '13': 'Face',
+      '14': 'Face', '15': 'Face', '16': 'Face', '17': 'Face', '18': 'Face', '19': 'Face',
+      '20': 'Face', '21': 'Face', '22': 'Dos', '23': 'Profil tête', '24': 'Profil tête',
+      '25': 'Profil tête', '26': 'Dos', '27': 'Profil tête'
+    };
+
+    function renderBodyPointsList(selectedPoints) {
+      const tbody = document.getElementById('body-points-table-body');
+      if (!tbody) return;
+      tbody.innerHTML = Object.keys(POINT_LABELS).map(id => {
+        const isSelected = selectedPoints.includes(id);
+        const checked = isSelected ? 'checked' : '';
+        const rowClass = isSelected ? 'bg-[#f4efe4]/50' : 'hover:bg-[#fafaf8]';
+        const labelText = POINT_LABELS[id].replace(/^\d+\.\s*/, '');
+        return `
+          <tr onclick="toggleBodyPoint('${id}')" class="${rowClass} cursor-pointer transition-colors">
+            <td class="py-2 px-2.5 text-center" onclick="event.stopPropagation()">
+              <input type="checkbox" ${checked} onchange="toggleBodyPoint('${id}')" class="w-4 h-4 accent-[#876322] rounded cursor-pointer">
+            </td>
+            <td class="py-2 px-2 text-center font-bold text-[#876322]">${id}</td>
+            <td class="py-2 px-2.5 font-medium text-[#1f2421]">${labelText}</td>
+            <td class="py-2 px-2.5 text-[11px] text-[#656d67]">${POINT_ZONES[id] || ''}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderBodyPoints(selectedPoints) {
+      document.querySelectorAll('.body-point').forEach(el => {
+        const pt = el.getAttribute('data-point');
+        const isSelected = selectedPoints.includes(pt);
+        el.querySelectorAll('circle, ellipse, rect, polygon, path').forEach(shape => {
+          shape.setAttribute('fill', isSelected ? '#876322' : (pt === '1' ? '#f6e7cf' : '#ffffff'));
+          shape.setAttribute('stroke', isSelected ? '#1f2421' : '#876322');
+        });
+        el.querySelectorAll('line').forEach(line => {
+          if (line.getAttribute('stroke-dasharray')) return;
+          line.setAttribute('stroke', isSelected ? '#1f2421' : '#876322');
+        });
+        el.querySelectorAll('text').forEach(txt => {
+          if (pt === '1' && txt.getAttribute('text-anchor') === 'middle') {
+            txt.setAttribute('fill', isSelected ? '#ffffff' : '#876322');
+          } else {
+            txt.setAttribute('fill', isSelected ? '#1f2421' : '#876322');
+          }
+        });
+      });
+
+      renderBodyPointsList(selectedPoints);
+
+      const summary = document.getElementById('body-points-summary');
+      if (selectedPoints.length === 0) {
+        summary.textContent = 'Aucun point sélectionné';
+      } else {
+        const sorted = [...selectedPoints].sort((a, b) => Number(a) - Number(b));
+        summary.textContent = `${sorted.length} point${sorted.length > 1 ? 's' : ''} pratiqué${sorted.length > 1 ? 's' : ''} : ${sorted.map(id => POINT_LABELS[id] || id).join(' • ')}`;
+      }
+    }
+
+    function onKamikumiteChange() {
+      const val = document.getElementById('kamikumite-point').value;
+      updateKamikumiteTextBox(val);
+      if (val) {
+        document.getElementById('chal-d').checked = true;
+      }
+      saveCurrentDay();
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2400);
+    }
+
+    function formatDisplayDate(iso) {
+      const [y, m, d] = iso.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    }
+
+    function switchTab(tab) {
+      ['journal', 'history', 'export'].forEach(id => {
+        document.getElementById(`view-${id}`).classList.toggle('hidden', id !== tab);
+        document.getElementById(`tab-${id}`).classList.toggle('active', id === tab);
+      });
+      if (tab === 'history') renderHistory();
+    }
+
+    function loadDay(isoDate) {
+      currentDate = isoDate;
+      document.getElementById('date-picker').value = isoDate;
+      document.getElementById('formatted-date').textContent = formatDisplayDate(isoDate);
+
+      const day = { ...getDefaultDay(), ...(allData[isoDate] || {}) };
+      document.getElementById('count-transmission').textContent = day.transmission;
+      document.getElementById('count-reception').textContent = day.reception;
+      document.getElementById('count-mikumite').textContent = day.mikumite;
+      document.getElementById('centre-dojo').checked = day.centreDojo;
+      document.getElementById('act-ceremonie').checked = day.ceremonie;
+      document.getElementById('act-shidobu').checked = day.shidobu;
+      document.getElementById('act-paris').checked = day.paris;
+      document.getElementById('act-lieusaint').checked = day.lieusaint;
+      document.getElementById('act-cours').checked = day.cours;
+      document.getElementById('chal-a').checked = day.chalA;
+      document.getElementById('chal-b').checked = day.chalB;
+      document.getElementById('chal-gohoshi').checked = day.gohoshi;
+      document.getElementById('gohoshi-details').value = day.gohoshiDetails || '';
+      document.getElementById('chal-d').checked = day.chalD;
+      document.getElementById('kamikumite-point').value = day.kamikumitePoint || '';
+      updateKamikumiteTextBox(day.kamikumitePoint || '');
+      document.getElementById('daily-notes').value = day.dailyNotes || '';
+
+      renderBodyPoints(day.bodyPoints || []);
+      updateBadges(day);
+    }
+
+    function toggleBodyPoint(pointId) {
+      const day = { ...getDefaultDay(), ...(allData[currentDate] || {}) };
+      const pts = new Set(day.bodyPoints || []);
+      if (pts.has(pointId)) {
+        pts.delete(pointId);
+      } else {
+        pts.add(pointId);
+      }
+      day.bodyPoints = Array.from(pts);
+      allData[currentDate] = day;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(allData));
+      renderBodyPoints(day.bodyPoints);
+    }
+
+    function clearBodyPoints() {
+      const day = { ...getDefaultDay(), ...(allData[currentDate] || {}) };
+      day.bodyPoints = [];
+      allData[currentDate] = day;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(allData));
+      renderBodyPoints([]);
+      showToast('Points du corps effacés');
+    }
+
+    function saveAndNotify() {
+      saveCurrentDay();
+      showToast('Journée sauvegardée');
+    }
+
+    function updateBadges(day) {
+      const total = day.transmission + day.reception + day.mikumite;
+      document.getElementById('total-seances-badge').textContent = `Total : ${total} séance${total > 1 ? 's' : ''}`;
+      const lieuBadge = document.getElementById('lieu-badge');
+      if (day.centreDojo) {
+        lieuBadge.textContent = 'Centre / Dojo';
+        lieuBadge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#f4efe4] text-[#876322]';
+      } else {
+        lieuBadge.textContent = 'À domicile';
+        lieuBadge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white border border-[#ebe9e1] text-[#656d67]';
+      }
+    }
+
+    function updateCounter(field, delta) {
+      const day = { ...getDefaultDay(), ...(allData[currentDate] || {}) };
+      day[field] = Math.max(0, (day[field] || 0) + delta);
+      allData[currentDate] = day;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(allData));
+      loadDay(currentDate);
+    }
+
+    function saveCurrentDay() {
+      const existing = { ...getDefaultDay(), ...(allData[currentDate] || {}) };
+      const day = {
+        transmission: parseInt(document.getElementById('count-transmission').textContent, 10) || 0,
+        reception: parseInt(document.getElementById('count-reception').textContent, 10) || 0,
+        mikumite: parseInt(document.getElementById('count-mikumite').textContent, 10) || 0,
+        centreDojo: document.getElementById('centre-dojo').checked,
+        ceremonie: document.getElementById('act-ceremonie').checked,
+        shidobu: document.getElementById('act-shidobu').checked,
+        paris: document.getElementById('act-paris').checked,
+        lieusaint: document.getElementById('act-lieusaint').checked,
+        cours: document.getElementById('act-cours').checked,
+        chalA: document.getElementById('chal-a').checked,
+        chalB: document.getElementById('chal-b').checked,
+        gohoshi: document.getElementById('chal-gohoshi').checked,
+        gohoshiDetails: document.getElementById('gohoshi-details').value.trim(),
+        chalD: document.getElementById('chal-d').checked,
+        kamikumitePoint: document.getElementById('kamikumite-point').value,
+        bodyPoints: existing.bodyPoints || [],
+        dailyNotes: document.getElementById('daily-notes').value.trim()
+      };
+      allData[currentDate] = day;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(allData));
+      updateBadges(day);
+    }
+
+    function onDateChange() {
+      const val = document.getElementById('date-picker').value;
+      if (val) loadDay(val);
+    }
+
+    function goToday() {
+      loadDay(new Date().toISOString().split('T')[0]);
+    }
+
+    function renderHistory() {
+      const dates = Object.keys(allData).sort().reverse();
+      let totals = {
+        transmission: 0,
+        reception: 0,
+        mikumite: 0,
+        dojo: 0,
+        ceremonie: 0,
+        shidobu: 0,
+        paris: 0,
+        lieusaint: 0,
+        cours: 0,
+        chalA: 0,
+        chalB: 0,
+        gohoshi: 0,
+        chalD: 0
+      };
+      const yearlyMap = {};
+      const monthlyMap = {};
+      const pointCounts = {};
+      let totalPointSelections = 0;
+
+      const historyHtml = dates.map(d => {
+        const item = { ...getDefaultDay(), ...allData[d] };
+        const total = item.transmission + item.reception + item.mikumite;
+        totals.transmission += item.transmission;
+        totals.reception += item.reception;
+        totals.mikumite += item.mikumite;
+        if (item.centreDojo) totals.dojo++;
+        if (item.ceremonie) totals.ceremonie++;
+        if (item.shidobu) totals.shidobu++;
+        if (item.paris) totals.paris++;
+        if (item.lieusaint) totals.lieusaint++;
+        if (item.cours) totals.cours++;
+        if (item.chalA) totals.chalA++;
+        if (item.chalB) totals.chalB++;
+        if (item.gohoshi) totals.gohoshi++;
+        if (item.chalD) totals.chalD++;
+        if (Array.isArray(item.bodyPoints)) {
+          item.bodyPoints.forEach(pt => {
+            pointCounts[pt] = (pointCounts[pt] || 0) + 1;
+            totalPointSelections++;
+          });
+        }
+
+        const yearKey = d.slice(0, 4);
+        const monthKey = d.slice(0, 7);
+        if (!yearlyMap[yearKey]) {
+          yearlyMap[yearKey] = { days: 0, transmission: 0, reception: 0, mikumite: 0, dojo: 0 };
+        }
+        yearlyMap[yearKey].days++;
+        yearlyMap[yearKey].transmission += item.transmission;
+        yearlyMap[yearKey].reception += item.reception;
+        yearlyMap[yearKey].mikumite += item.mikumite;
+        if (item.centreDojo) yearlyMap[yearKey].dojo++;
+
+        if (!monthlyMap[monthKey]) {
+          monthlyMap[monthKey] = { days: 0, transmission: 0, reception: 0, mikumite: 0, dojo: 0 };
+        }
+        monthlyMap[monthKey].days++;
+        monthlyMap[monthKey].transmission += item.transmission;
+        monthlyMap[monthKey].reception += item.reception;
+        monthlyMap[monthKey].mikumite += item.mikumite;
+        if (item.centreDojo) monthlyMap[monthKey].dojo++;
+
+        const badges = [];
+        badges.push(item.centreDojo ? 'Centre / Dojo' : 'Domicile');
+        if (item.ceremonie) badges.push('Cérémonie Japon');
+        if (item.shidobu) badges.push('Shidobu');
+        if (item.paris) badges.push('Paris');
+        if (item.lieusaint) badges.push('Lieusaint');
+        if (item.cours) badges.push('Cours élémentaire / secondaire / supérieure');
+        if (item.chalA) badges.push('Purification (Amatsu Norigoto)');
+        if (item.chalB) badges.push('Lecture des enseignements');
+        if (item.gohoshi) badges.push(item.gohoshiDetails ? `Gohoshi : ${item.gohoshiDetails}` : 'Gohoshi');
+        if (item.chalD) badges.push(item.kamikumitePoint ? `Kamikumite (Point ${item.kamikumitePoint})` : 'État d\'esprit Kamikumite');
+
+        return `
+          <div class="p-3 bg-[#fafaf8] border border-[#ebe9e1] rounded-xl space-y-2">
+            <div class="flex items-center justify-between">
+              <p class="text-xs font-bold capitalize">${formatDisplayDate(d)}</p>
+              <span class="text-[11px] font-bold text-[#876322]">${total} séance${total > 1 ? 's' : ''} (T:${item.transmission} R:${item.reception} M:${item.mikumite})</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${badges.map(b => `<span class="text-[10px] font-medium bg-white border border-[#ebe9e1] px-2 py-0.5 rounded-full text-[#656d67]">${b}</span>`).join('')}
+            </div>
+            ${item.dailyNotes ? `<p class="text-[11px] italic text-[#4b524d] bg-white border border-[#f0eee8] rounded-lg px-2.5 py-1.5">${item.dailyNotes}</p>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      const totalSeances = totals.transmission + totals.reception + totals.mikumite;
+
+      const statsGrid = document.getElementById('stats-grid');
+      if (statsGrid) {
+        statsGrid.innerHTML = `
+          <div class="p-3 bg-[#fafaf8] border border-[#ebe9e1] rounded-xl">
+            <p class="text-[10px] font-bold uppercase text-[#656d67]">Séances totales</p>
+            <p class="text-xl font-bold text-[#876322] mt-0.5">${totalSeances}</p>
+          </div>
+          <div class="p-3 bg-[#fafaf8] border border-[#ebe9e1] rounded-xl">
+            <p class="text-[10px] font-bold uppercase text-[#656d67]">Transmission</p>
+            <p class="text-xl font-bold text-[#1f2421] mt-0.5">${totals.transmission}</p>
+          </div>
+          <div class="p-3 bg-[#fafaf8] border border-[#ebe9e1] rounded-xl">
+            <p class="text-[10px] font-bold uppercase text-[#656d67]">Réception</p>
+            <p class="text-xl font-bold text-[#1f2421] mt-0.5">${totals.reception}</p>
+          </div>
+          <div class="p-3 bg-[#fafaf8] border border-[#ebe9e1] rounded-xl">
+            <p class="text-[10px] font-bold uppercase text-[#656d67]">Jours au Dojo</p>
+            <p class="text-xl font-bold text-[#1f2421] mt-0.5">${totals.dojo}</p>
+          </div>
+        `;
+      }
+
+      const yearlyEl = document.getElementById('yearly-stats');
+      if (yearlyEl) {
+        const yearKeys = Object.keys(yearlyMap).sort().reverse();
+        if (yearKeys.length === 0) {
+          yearlyEl.innerHTML = '<p class="text-xs text-[#656d67]">Aucune donnée annuelle pour le moment.</p>';
+        } else {
+          yearlyEl.innerHTML = yearKeys.map(y => {
+            const st = yearlyMap[y];
+            const tot = st.transmission + st.reception + st.mikumite;
+            return `
+              <div class="p-3 bg-[#fafaf8] border border-[#ebe9e1] rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <p class="text-sm font-bold text-[#1f2421]">${y}</p>
+                  <p class="text-[11px] text-[#656d67]">${st.days} jour${st.days > 1 ? 's' : ''} enregistré${st.days > 1 ? 's' : ''} • ${st.dojo} au Dojo</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold bg-[#f4efe4] text-[#876322] px-2.5 py-1 rounded-full">${tot} séance${tot > 1 ? 's' : ''}</span>
+                  <span class="text-[11px] font-medium text-[#656d67]">T:${st.transmission} R:${st.reception} M:${st.mikumite}</span>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      const monthlyEl = document.getElementById('monthly-stats');
+      if (monthlyEl) {
+        const monthKeys = Object.keys(monthlyMap).sort().reverse();
+        if (monthKeys.length === 0) {
+          monthlyEl.innerHTML = '<p class="text-xs text-[#656d67]">Aucune donnée mensuelle pour le moment.</p>';
+        } else {
+          monthlyEl.innerHTML = monthKeys.map(mk => {
+            const [y, m] = mk.split('-').map(Number);
+            const label = new Date(y, m - 1, 1).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+            const st = monthlyMap[mk];
+            const tot = st.transmission + st.reception + st.mikumite;
+            return `
+              <div class="p-3 bg-[#fafaf8] border border-[#ebe9e1] rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <p class="text-sm font-bold text-[#1f2421] capitalize">${label}</p>
+                  <p class="text-[11px] text-[#656d67]">${st.days} jour${st.days > 1 ? 's' : ''} enregistré${st.days > 1 ? 's' : ''} • ${st.dojo} au Dojo</p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold bg-[#f4efe4] text-[#876322] px-2.5 py-1 rounded-full">${tot} séance${tot > 1 ? 's' : ''}</span>
+                  <span class="text-[11px] font-medium text-[#656d67]">T:${st.transmission} R:${st.reception} M:${st.mikumite}</span>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      const sortedPoints = Object.entries(pointCounts)
+        .sort((a, b) => b[1] - a[1] || Number(a[0]) - Number(b[0]));
+      const topBadge = document.getElementById('top-points-badge');
+      const topList = document.getElementById('top-points-list');
+      if (topBadge && topList) {
+        topBadge.textContent = `${totalPointSelections} sélection${totalPointSelections > 1 ? 's' : ''}`;
+        if (sortedPoints.length === 0) {
+          topList.innerHTML = '<p class="text-xs text-[#656d67]">Aucun point de purification sélectionné pour le moment.</p>';
+        } else {
+          const maxCount = sortedPoints[0][1];
+          topList.innerHTML = sortedPoints.slice(0, 8).map(([pt, count], index) => {
+            const pct = Math.round((count / maxCount) * 100);
+            const label = POINT_LABELS[pt] || `Point ${pt}`;
+            const isTop = index === 0;
+            return `
+              <div class="space-y-1">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-medium ${isTop ? 'text-[#876322] font-bold' : 'text-[#1f2421]'}">
+                    ${isTop ? '★ ' : ''}${label}
+                  </span>
+                  <span class="font-bold text-[#656d67]">${count} fois</span>
+                </div>
+                <div class="w-full h-2 bg-[#f0eee8] rounded-full overflow-hidden">
+                  <div class="h-full rounded-full ${isTop ? 'bg-[#876322]' : 'bg-[#c5ad7e]'}" style="width: ${pct}%"></div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      document.getElementById('history-list').innerHTML = historyHtml || '<p class="text-xs text-[#656d67]">Aucune journée enregistrée pour le moment.</p>';
+    }
+
+    function exportCSV() {
+      const dates = Object.keys(allData).sort();
+      if (dates.length === 0) {
+        showToast('Aucune donnée à exporter pour le moment');
+        return;
+      }
+      const headers = [
+        'Date', 'Transmission', 'Reception', 'Mi-kumite', 'Total Seances',
+        'Centre/Dojo', 'Ceremonie Japon', 'Shidobu',
+        'Paris', 'Lieusaint', 'Cours elementaire / secondaire / superieure',
+        'Point A Purification au moins un Amatsu Norigoto', 'Point B Lecture des enseignements',
+        'Point C Gohoshi', 'Details Gohoshi', 'Point D Etat d esprit Kamikumite', 'Point Kamikumite',
+        'Points Okiyome', 'Ressenti et particularites'
+      ];
+      const rows = dates.map(d => {
+        const item = { ...getDefaultDay(), ...allData[d] };
+        const total = item.transmission + item.reception + item.mikumite;
+        const details = `"${(item.gohoshiDetails || '').replace(/"/g, '""')}"`;
+        const notes = `"${(item.dailyNotes || '').replace(/"/g, '""').replace(/\r?\n/g, ' ')}"`;
+        const bodyPts = Array.isArray(item.bodyPoints)
+          ? `"${[...item.bodyPoints].sort((a, b) => Number(a) - Number(b)).join(', ')}"`
+          : '""';
+        return [
+          d, item.transmission, item.reception, item.mikumite, total,
+          item.centreDojo ? 'Oui' : 'Non',
+          item.ceremonie ? 'Oui' : 'Non',
+          item.shidobu ? 'Oui' : 'Non',
+          item.paris ? 'Oui' : 'Non',
+          item.lieusaint ? 'Oui' : 'Non',
+          item.cours ? 'Oui' : 'Non',
+          item.chalA ? 'Oui' : 'Non',
+          item.chalB ? 'Oui' : 'Non',
+          item.gohoshi ? 'Oui' : 'Non',
+          details,
+          item.chalD ? 'Oui' : 'Non',
+          item.kamikumitePoint || '',
+          bodyPts,
+          notes
+        ].join(';');
+      });
+      const rawCsv = [headers.join(';'), ...rows].join('\n');
+      const csvContent = '\uFEFF' + rawCsv;
+
+      // Afficher l'aperçu du CSV pour garantir l'accès aux données même si le téléchargement est bloqué
+      const previewBox = document.getElementById('csv-preview-box');
+      const previewText = document.getElementById('csv-preview-text');
+      if (previewBox && previewText) {
+        previewText.value = rawCsv;
+        previewBox.classList.remove('hidden');
+      }
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `suivi_pratique_${new Date().toISOString().split('T')[0]}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 100);
+      showToast(`CSV généré (${dates.length} journée${dates.length > 1 ? 's' : ''})`);
+    }
+
+    function copyCSVContent() {
+      const ta = document.getElementById('csv-preview-text');
+      if (!ta || !ta.value) {
+        showToast('Aucun CSV à copier');
+        return;
+      }
+      ta.select();
+      document.execCommand('copy');
+      showToast('Contenu CSV copié');
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(allData, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `suivi_pratique_${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Sauvegarde JSON téléchargée');
+    }
+
+    function copySummaryText() {
+      const dates = Object.keys(allData).sort().reverse();
+      if (dates.length === 0) {
+        showToast('Aucune donnée à copier');
+        return;
+      }
+      const lines = dates.map(d => {
+        const item = { ...getDefaultDay(), ...allData[d] };
+        const total = item.transmission + item.reception + item.mikumite;
+        const acts = [];
+        if (item.ceremonie) acts.push('Cérémonie Japon');
+        if (item.shidobu) acts.push('Shidobu');
+        if (item.paris) acts.push('Paris');
+        if (item.lieusaint) acts.push('Lieusaint');
+        if (item.cours) acts.push('Cours élém./sec./sup.');
+        const actsInfo = acts.length > 0 ? ` | Activités: ${acts.join(', ')}` : '';
+        const gohoshiInfo = item.gohoshi ? ` | Gohoshi: ${item.gohoshiDetails || 'Oui'}` : '';
+        return `${d} — ${total} séance(s) (T:${item.transmission}, R:${item.reception}, M:${item.mikumite}) | ${item.centreDojo ? 'Centre/Dojo' : 'Domicile'}${actsInfo}${gohoshiInfo}`;
+      });
+      const ta = document.createElement('textarea');
+      ta.value = lines.join('\n');
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Résumé copié dans le presse-papiers');
+    }
+
+    window.onload = function() {
+      loadDay(currentDate);
+    };
+  </script>
+</body>
+</html>
